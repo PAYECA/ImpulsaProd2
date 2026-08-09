@@ -48,6 +48,13 @@ export default function Creditos() {
     setTimeout(() => setMensaje(''), 3000);
   };
 
+  const formatFecha = (fecha) => {
+    if (!fecha) return 'Sin fecha';
+    return new Date(fecha).toLocaleDateString('es-CO', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+  };
+
   return (
     <div className="flex h-screen bg-gray-100">
       <Sidebar />
@@ -55,22 +62,16 @@ export default function Creditos() {
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-gray-800">💳 Créditos</h2>
           <div className="flex gap-2">
-            <button
-              onClick={() => setFiltro('pendiente')}
-              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'pendiente' ? 'bg-blue-700 text-white' : 'bg-white text-gray-700 border'}`}
-            >
+            <button onClick={() => setFiltro('pendiente')}
+              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'pendiente' ? 'bg-blue-700 text-white' : 'bg-white text-gray-700 border'}`}>
               Pendientes
             </button>
-            <button
-              onClick={() => setFiltro('pagado')}
-              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'pagado' ? 'bg-green-700 text-white' : 'bg-white text-gray-700 border'}`}
-            >
+            <button onClick={() => setFiltro('pagado')}
+              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'pagado' ? 'bg-green-700 text-white' : 'bg-white text-gray-700 border'}`}>
               Pagados
             </button>
-            <button
-              onClick={() => setFiltro('vencido')}
-              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'vencido' ? 'bg-red-700 text-white' : 'bg-white text-gray-700 border'}`}
-            >
+            <button onClick={() => setFiltro('vencido')}
+              className={`px-4 py-2 rounded-lg font-semibold text-sm ${filtro === 'vencido' ? 'bg-red-700 text-white' : 'bg-white text-gray-700 border'}`}>
               Vencidos
             </button>
           </div>
@@ -89,10 +90,13 @@ export default function Creditos() {
               <h3 className="text-lg font-bold text-gray-800 mb-4">
                 Registrar pago — {pagoModal.cliente}
               </h3>
-              <p className="text-gray-600 mb-4">
+              <p className="text-gray-600 mb-1">
                 Saldo pendiente: <span className="font-bold text-red-600">
                   ${parseFloat(pagoModal.saldo_pendiente).toLocaleString()}
                 </span>
+              </p>
+              <p className="text-gray-500 text-sm mb-4">
+                Fecha límite: {formatFecha(pagoModal.fecha_limite)}
               </p>
               <input
                 type="number"
@@ -136,6 +140,8 @@ export default function Creditos() {
                   <th className="px-4 py-3 text-left">Teléfono</th>
                   <th className="px-4 py-3 text-right">Total</th>
                   <th className="px-4 py-3 text-right">Saldo pendiente</th>
+                  <th className="px-4 py-3 text-center">Fecha registro</th>
+                  <th className="px-4 py-3 text-center">Fecha límite</th>
                   <th className="px-4 py-3 text-center">Estado</th>
                   <th className="px-4 py-3 text-center">Acción</th>
                 </tr>
@@ -149,6 +155,14 @@ export default function Creditos() {
                     <td className="px-4 py-3 text-right font-bold text-red-600">
                       ${parseFloat(c.saldo_pendiente).toLocaleString()}
                     </td>
+                    <td className="px-4 py-3 text-center text-gray-500 text-sm">
+                      {formatFecha(c.created_at)}
+                    </td>
+                    <td className="px-4 py-3 text-center text-sm">
+                      <span className={c.fecha_limite && new Date(c.fecha_limite) < new Date() && c.estado === 'pendiente' ? 'text-red-600 font-semibold' : 'text-gray-500'}>
+                        {formatFecha(c.fecha_limite)}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
                         c.estado === 'pagado' ? 'bg-green-100 text-green-700' :
@@ -160,10 +174,8 @@ export default function Creditos() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       {c.estado === 'pendiente' && (
-                        <button
-                          onClick={() => setPagoModal(c)}
-                          className="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1 rounded-lg text-sm font-semibold"
-                        >
+                        <button onClick={() => setPagoModal(c)}
+                          className="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1 rounded-lg text-sm font-semibold">
                           💵 Registrar pago
                         </button>
                       )}

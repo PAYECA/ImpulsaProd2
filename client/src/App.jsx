@@ -15,7 +15,7 @@ const RutaPrivada = ({ children }) => {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/ImpulsaProd2">
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/dashboard" element={<RutaPrivada><Dashboard /></RutaPrivada>} />

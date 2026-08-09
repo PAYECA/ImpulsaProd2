@@ -7,9 +7,9 @@ export default function Ventas() {
   const [ventas, setVentas] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [carrito, setCarrito] = useState([]);
-  
   const [metodoPago, setMetodoPago] = useState('efectivo');
   const [clienteId, setClienteId] = useState('');
+  const [fechaLimite, setFechaLimite] = useState('');
   const [descuento, setDescuento] = useState(0);
   const [busqueda, setBusqueda] = useState('');
   const [mensaje, setMensaje] = useState('');
@@ -19,7 +19,6 @@ export default function Ventas() {
     cargarDatos();
   }, []);
 
-  // ✅ CORREGIDO: Una sola llamada limpia con Promise.all sin variables duplicadas
   const cargarDatos = async () => {
     try {
       const [resP, resV, resC] = await Promise.all([
@@ -27,10 +26,9 @@ export default function Ventas() {
         API.get('/ventas'),
         API.get('/clientes')
       ]);
-
-      setProductos(resP.data.productos || resP.data);
-      setVentas(resV.data.ventas || resV.data);
-      setClientes(resC.data.clientes || resC.data);
+      setProductos(resP.data.productos || []);
+      setVentas(resV.data.ventas || []);
+      setClientes(resC.data.clientes || []);
     } catch (err) {
       console.error('Error al cargar datos:', err);
     } finally {
@@ -73,29 +71,27 @@ export default function Ventas() {
       setTimeout(() => setMensaje(''), 3000);
       return;
     }
-
     if (metodoPago === 'credito' && !clienteId) {
       setMensaje('❌ Para ventas a crédito debes seleccionar un cliente');
       setTimeout(() => setMensaje(''), 3000);
       return;
     }
-
     try {
       await API.post('/ventas', {
         productos: carrito,
         metodo_pago: metodoPago,
         cliente_id: clienteId || null,
-        descuento: parseFloat(descuento)
+        descuento: parseFloat(descuento),
+        fecha_limite: fechaLimite || null
       });
-
       setMensaje('✅ Venta registrada exitosamente');
       setCarrito([]);
       setDescuento(0);
       setClienteId('');
+      setFechaLimite('');
       setMetodoPago('efectivo');
       cargarDatos();
     } catch (err) {
-      console.error(err);
       setMensaje('❌ Error al registrar la venta');
     }
     setTimeout(() => setMensaje(''), 3000);
@@ -105,9 +101,9 @@ export default function Ventas() {
     p.nombre?.toLowerCase().includes(busqueda.toLowerCase())
   );
 
-  if (cargando) {
-    return <div className="p-6 text-center text-gray-500">Cargando módulo de ventas...</div>;
-  }
+  if (cargando) return (
+    <div className="p-6 text-center text-gray-500">Cargando módulo de ventas...</div>
+  );
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -122,7 +118,6 @@ export default function Ventas() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Panel izquierdo — Productos y Ventas Recientes */}
           <div className="space-y-6">
             <div className="bg-white rounded-xl shadow p-6">
               <h3 className="text-lg font-bold text-gray-800 mb-4">Seleccionar productos</h3>
@@ -150,7 +145,6 @@ export default function Ventas() {
               </div>
             </div>
 
-            {/* Historial de ventas */}
             <div className="bg-white rounded-xl shadow p-6">
               <h3 className="text-lg font-bold text-gray-800 mb-4">Ventas recientes</h3>
               <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -159,6 +153,12 @@ export default function Ventas() {
                     <div>
                       <p className="font-medium text-sm">Venta #{v.id}</p>
                       <p className="text-xs text-gray-500">{v.metodo_pago} — {v.vendedor || 'General'}</p>
+                      <p className="text-xs text-blue-500">
+                        {new Date(v.created_at).toLocaleDateString('es-CO', {
+                          day: '2-digit', month: '2-digit', year: 'numeric',
+                          hour: '2-digit', minute: '2-digit'
+                        })}
+                      </p>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-green-700">${parseFloat(v.total).toLocaleString()}</p>
@@ -172,7 +172,6 @@ export default function Ventas() {
             </div>
           </div>
 
-          {/* Panel derecho — Carrito y Finalización */}
           <div className="bg-white rounded-xl shadow p-6 h-fit">
             <h3 className="text-lg font-bold text-gray-800 mb-4">🛒 Carrito</h3>
 
@@ -202,7 +201,6 @@ export default function Ventas() {
               </div>
             )}
 
-            {/* Totales */}
             <div className="border-t pt-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Subtotal</span>
@@ -227,7 +225,6 @@ export default function Ventas() {
               </div>
             </div>
 
-            {/* Opciones de Cliente y Método de Pago */}
             <div className="mt-4 space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -257,9 +254,22 @@ export default function Ventas() {
                   <option value="credito">Crédito</option>
                 </select>
               </div>
+
+              {metodoPago === 'credito' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    📅 Fecha límite de pago
+                  </label>
+                  <input
+                    type="date"
+                    value={fechaLimite}
+                    onChange={(e) => setFechaLimite(e.target.value)}
+                    className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Botón Acción */}
             <button
               onClick={registrarVenta}
               className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg mt-6 transition shadow-md"

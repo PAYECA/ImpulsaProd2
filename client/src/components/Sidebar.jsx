@@ -14,6 +14,9 @@ export default function Sidebar() {
       ? 'bg-blue-600 text-white'
       : 'text-blue-200 hover:bg-blue-800 hover:text-white';
 
+  const esAdmin = ['admin', 'superadmin'].includes(usuario.rol);
+  const esSuperadmin = usuario.rol === 'superadmin';
+
   return (
     <aside className="w-64 bg-blue-900 text-white flex flex-col fixed h-full z-10">
       <div className="p-6 border-b border-blue-700">
@@ -44,9 +47,26 @@ export default function Sidebar() {
         <a href="/creditos" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium ${esActivo('/creditos')}`}>
           <span>💳</span><span>Créditos</span>
         </a>
-      <a href="/empleados" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium ${esActivo('/empleados')}`}>
-  <span>👤</span><span>Empleados</span>
-</a></nav>
+
+        {/* Solo admin y superadmin */}
+        {esAdmin && (
+          <>
+            <a href="/reportes" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium ${esActivo('/reportes')}`}>
+              <span>📈</span><span>Reportes</span>
+            </a>
+            <a href="/empleados" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium ${esActivo('/empleados')}`}>
+              <span>👤</span><span>Empleados</span>
+            </a>
+          </>
+        )}
+
+        {/* Solo superadmin */}
+        {esSuperadmin && (
+          <a href="/superadmin" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium ${esActivo('/superadmin')}`}>
+            <span>👑</span><span>Panel Admin</span>
+          </a>
+        )}
+      </nav>
 
       <div className="p-4 border-t border-blue-700">
         <button
